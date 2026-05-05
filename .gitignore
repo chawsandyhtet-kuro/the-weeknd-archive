@@ -1,0 +1,15 @@
+# Node Modules (these are massive and should not be uploaded)
+node_modules/
+
+# Local Environment Variables (XAMPP passwords/keys)
+.env
+.env.local
+
+# Next.js Build Output
+.next/
+build/
+
+# OS/Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
