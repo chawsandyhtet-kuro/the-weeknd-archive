@@ -16,7 +16,9 @@ export default function ReviewDetails() {
 
   useEffect(() => {
     const savedUser = localStorage.getItem("user");
-    if (savedUser) setUser(JSON.parse(savedUser));
+    if (savedUser) {
+      queueMicrotask(() => setUser(JSON.parse(savedUser)));
+    }
 
     fetch(`/api/discography`).then(res => res.json()).then(data => {
       const found = data.find(s => s.id == id);
@@ -47,7 +49,7 @@ export default function ReviewDetails() {
   const handleDelete = async () => {
     if (!confirm("Permanently remove this review?")) return;
     const res = await fetch(`/api/discography?id=${id}&username=${user.username}`, { method: "DELETE" });
-    if (res.ok) router.push("/reviews");
+    if (res.ok) router.push("/discography");
   };
 
   const postComment = async () => {

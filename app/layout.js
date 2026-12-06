@@ -42,9 +42,25 @@ export default function RootLayout({ children }) {
     "Call Out My Name is so emotional.", "Wicked Games... chills every time.", "Montréal pride 🇨🇦"
   ];
 
+  const fetchChat = async () => {
+    try {
+      const res = await fetch("/api/chat");
+      const data = await res.json();
+      if (data.length > 0) {
+        setMessages(prev => {
+          // Add real database messages into the loop
+          const combined = [...prev, ...data].filter((v, i, a) => a.findIndex(t => (t.id === v.id)) === i);
+          return combined.sort((a,b) => new Date(a.timestamp || a.created_at) - new Date(b.timestamp || b.created_at)).slice(-45);
+        });
+      }
+    } catch (e) { console.error("Sync error"); }
+  };
+
   useEffect(() => {
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) setUser(JSON.parse(savedUser));
+    queueMicrotask(() => {
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) setUser(JSON.parse(savedUser));
+    });
   }, [pathname]);
 
   // THE INFINITE PULSE LOOP
@@ -83,20 +99,6 @@ export default function RootLayout({ children }) {
       scrollRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages]);
-
-  const fetchChat = async () => {
-    try {
-      const res = await fetch("/api/chat");
-      const data = await res.json();
-      if (data.length > 0) {
-        setMessages(prev => {
-          // Add real database messages into the loop
-          const combined = [...prev, ...data].filter((v, i, a) => a.findIndex(t => (t.id === v.id)) === i);
-          return combined.sort((a,b) => a.timestamp - b.timestamp).slice(-45);
-        });
-      }
-    } catch (e) { console.error("Sync error"); }
-  };
 
   const handleSendChat = async (e) => {
     e.preventDefault();

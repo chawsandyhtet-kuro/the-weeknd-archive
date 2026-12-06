@@ -10,8 +10,8 @@ export default function AddSong() {
   useEffect(() => {
     const savedUser = localStorage.getItem("user");
     if (!savedUser) router.push("/login");
-    else setUser(JSON.parse(savedUser));
-  }, []);
+    else queueMicrotask(() => setUser(JSON.parse(savedUser)));
+  }, [router]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

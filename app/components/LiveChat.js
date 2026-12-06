@@ -15,17 +15,6 @@ export default function LiveChat() {
     { id: 'f3', username: 'NightCrawler', message: 'Just finished listening to Trilogy again. Masterpiece.' }
   ];
 
-  useEffect(() => {
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) setUser(JSON.parse(savedUser));
-    
-    if (isOpen) {
-      const interval = setInterval(fetchMessages, 3000);
-      fetchMessages();
-      return () => clearInterval(interval);
-    }
-  }, [isOpen]);
-
   const fetchMessages = async () => {
     try {
       const res = await fetch("/api/chat");
@@ -35,6 +24,19 @@ export default function LiveChat() {
       scrollRef.current?.scrollIntoView({ behavior: "smooth" });
     } catch (e) { setMessages(fakeMessages); }
   };
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) setUser(JSON.parse(savedUser));
+    });
+    
+    if (isOpen) {
+      const interval = setInterval(fetchMessages, 3000);
+      queueMicrotask(fetchMessages);
+      return () => clearInterval(interval);
+    }
+  }, [isOpen]);
 
   const maskName = (name) => name.substring(0, 2) + "*".repeat(name.length - 4) + name.substring(name.length - 2);
 

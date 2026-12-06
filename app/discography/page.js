@@ -7,8 +7,10 @@ export default function Discography() {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) setUser(JSON.parse(savedUser));
+    queueMicrotask(() => {
+      const savedUser = localStorage.getItem("user");
+      if (savedUser) setUser(JSON.parse(savedUser));
+    });
     fetch('/api/discography').then(res => res.json()).then(setSongs);
   }, []);
 
